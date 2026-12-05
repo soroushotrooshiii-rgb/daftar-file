@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دفتر فایل</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--g:#d4d4d4;--m:#6b6b6b}
+body{margin:0;font:16px/1.7 Vazirmatn,Tahoma,"Noto Sans Arabic",system-ui,sans-serif;background:#fff;color:#000;padding-bottom:100px}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--g);padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;z-index:5}
+h1{font-size:20px;margin:0;flex:1}h2{font-size:20px;margin:0 0 8px}h3{margin:0 0 14px}
+main{padding:16px;max-width:640px;margin:auto}
+button{font:inherit;cursor:pointer}
+.btn{min-height:50px;padding:0 18px;border-radius:12px;border:1.5px solid #000;background:#fff;color:#000;font-weight:700}
+.btn.k{background:#000;color:#fff}.btn.r{border-color:#b00020;color:#b00020}.btn.w{width:100%;margin-bottom:10px;display:block;text-align:center}
+.bl{line-height:47px;cursor:pointer}
+.ic{width:46px;height:46px;border:1.5px solid var(--g);border-radius:12px;background:#fff;font-size:18px;flex:none}
+.folder{display:block;width:100%;text-align:right;border-radius:22px;padding:30px 24px;margin-bottom:14px;border:2px solid #000;font-size:28px;font-weight:800}
+.folder small{display:block;font-size:14px;font-weight:400;opacity:.7}
+.folder.k{background:#000;color:#fff}.folder.w{background:#fff;color:#000}
+.row{display:flex;gap:10px;align-items:center}
+.item{border:1.5px solid var(--g);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;background:#fff;color:#000;text-align:right;cursor:pointer}
+.mu{color:var(--m);font-size:14px}
+input,select,textarea{font:inherit;width:100%;min-height:50px;padding:10px 12px;border:1.5px solid var(--g);border-radius:12px;background:#fff;color:#000}
+input:focus,select:focus,textarea:focus{outline:2px solid #000;border-color:#000}
+label{display:block;font-weight:700;margin:16px 0 6px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:54px;padding:0 20px;border-radius:14px;border:1.5px solid var(--g);background:#fff;color:#000;font-weight:700}
+.chip[aria-pressed=true]{background:#000;border-color:#000;color:#fff}
+.pill{display:inline-block;background:#000;color:#fff;border-radius:20px;padding:2px 14px;margin:0 0 6px 6px;font-size:14px}
+.box{background:#f4f4f4;border-radius:14px;padding:14px;margin:12px 0}
+.box p{margin:4px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:9px 0;border-bottom:1px solid var(--g)}td:first-child{color:var(--m);width:40%}
+.gal{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.gal img{height:180px;border-radius:14px;flex:none}
+.th{position:relative;width:96px;height:96px}.th img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.th button{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;border:0;background:#000;color:#fff}
+#im{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:16px;min-height:56px;padding:0 24px;border-radius:28px;background:#000;color:#fff;border:0;font-weight:700;box-shadow:0 4px 14px #0004;z-index:6}
+.md{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;z-index:20}
+.sh{background:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.ts{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 20px;border-radius:24px;z-index:30;font-size:14px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.md{animation:f .15s}@keyframes f{from{opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),P='۰۱۲۳۴۵۶۷۸۹',FN='daftar-file-backup.json';
+const fa=s=>String(s).replace(/\d/g,d=>P[d]);
+const en=s=>String(s).replace(/[۰-۹]/g,d=>P.indexOf(d)).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);
+const num=s=>+en(s||'').replace(/[^\d.]/g,'')||0;
+const nv=id=>{const s=$('#'+id).value.trim();return s===''?'':num(s)};
+const money=n=>n?fa(Math.round(n).toLocaleString('en-US')):'۰';
+const mny=el=>{const v=num(el.value);el.value=v?money(v):''};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const T={sale:'فروش',rent:'اجاره'};
+const AM=['پارکینگ','انباری','آسانسور','بالکن'];
+const BL=['استخر','سونا','جکوزی','لابی','لابی‌من','سالن اجتماعات','سالن ورزش','اتاق بازی کودکان','اتاق گیم'];
+let S={files:[],hoods:[]},F={},ed,tm;
+
+/* ---------- ذخیره‌سازی (IndexedDB) ---------- */
+const DB=new Promise((ok,no)=>{const r=indexedDB.open('daftar-file',1);r.onupgradeneeded=()=>{r.result.createObjectStore('files',{keyPath:'id'});r.result.createObjectStore('hoods',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(st,m,fn)=>{const d=await DB;return new Promise((ok,no)=>{const t=d.transaction(st,m),r=fn(t.objectStore(st));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})};
+const all=st=>tx(st,'readonly',s=>s.getAll());
+const dirty=()=>{localStorage.dirty=1;clearTimeout(tm);tm=setTimeout(autoB,5000)};
+const put=(st,o)=>{dirty();return tx(st,'readwrite',s=>s.put(o))};
+const del=(st,id)=>{dirty();return tx(st,'readwrite',s=>s.delete(id))};
+
+/* ---------- ابزارهای رابط ---------- */
+const cnt=(t,h)=>S.files.filter(f=>f.type===t&&(!h||f.hood===h)).length;
+const val=f=>f.type==='sale'?f.price||0:(f.deposit||0)+(f.rent||0)/.03;
+const hn=id=>(S.hoods.find(h=>h.id===id)||{}).name||'—';
+const go=h=>{location.hash=h};
+const view=(t,b,back)=>{$('#app').innerHTML=`<header>${back?`<button class="ic" onclick="go('${back}')" aria-label="بازگشت">→</button>`:''}<h1>${t}</h1></header><main>${b}</main>`};
+const toast=t=>{const d=document.createElement('div');d.className='ts';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)};
+function modal(h){const m=document.createElement('div');m.className='md';m.innerHTML=`<div class="sh">${h}</div>`;m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);return m}
+const ask=(t,v='')=>new Promise(ok=>{const m=modal(`<h3>${t}</h3><input id="mi" value="${esc(v)}"><div class="row" style="margin-top:14px"><button class="btn k" style="flex:1" id="y">تأیید</button><button class="btn" style="flex:1" id="n">انصراف</button></div>`);const i=m.querySelector('#mi');i.focus();m.querySelector('#y').onclick=()=>{m.remove();ok(i.value.trim())};m.querySelector('#n').onclick=()=>{m.remove();ok(null)}});
+const sure=(t,yes='حذف')=>new Promise(ok=>{const m=modal(`<h3>${t}</h3><div class="row"><button class="btn r" style="flex:1" id="y">${yes}</button><button class="btn" style="flex:1" id="n">انصراف</button></div>`);m.querySelector('#y').onclick=()=>{m.remove();ok(1)};m.querySelector('#n').onclick=()=>{m.remove();ok(0)}});
+
+/* ---------- مسیریابی ---------- */
+function route(){const p=location.hash.slice(2).split('/');scrollTo(0,0);({'':home,l:list,f:detail,e:form,n:form,b:backup}[p[0]]||home)(p)}
+addEventListener('hashchange',route);
+
+/* ---------- صفحه اصلی ---------- */
+function home(){view('دفتر فایل',`<button class="folder k" onclick="go('/l/sale')">فروش<small>${fa(cnt('sale'))} فایل</small></button><button class="folder w" onclick="go('/l/rent')">اجاره<small>${fa(cnt('rent'))} فایل</small></button><button class="btn w" onclick="go('/b')">پشتیبان‌گیری و بازیابی</button>`)}
+
+/* ---------- محله‌ها ---------- */
+function list(p){p[2]?files(p[1],p[2]):hoods(p[1])}
+function hoods(t){const hs=S.hoods.filter(h=>h.type===t);
+view(T[t],`<button class="item" onclick="go('/l/${t}/all')"><b>همه فایل‌ها</b><span>${fa(cnt(t))}</span></button>
+<div class="row" style="margin:16px 0"><input id="nh" placeholder="نام محله جدید"><button class="btn k" onclick="addHood('${t}')">افزودن</button></div>
+${hs.map(h=>`<div class="item" onclick="go('/l/${t}/${h.id}')"><b>${esc(h.name)}</b><span class="row"><span>${fa(cnt(t,h.id))}</span><button class="ic" onclick="event.stopPropagation();renHood('${h.id}')" aria-label="تغییر نام">✎</button><button class="ic" onclick="event.stopPropagation();delHood('${h.id}')" aria-label="حذف">✕</button></span></div>`).join('')||'<p class="mu">هنوز محله‌ای ثبت نشده. نام اولین محله را بنویسید.</p>'}`,'/')}
+async function addHood(t){const v=$('#nh').value.trim();if(!v)return toast('نام محله را بنویسید');if(S.hoods.some(h=>h.type===t&&h.name===v))return toast('این محله قبلاً ثبت شده');const h={id:uid(),type:t,name:v};S.hoods.push(h);await put('hoods',h);hoods(t)}
+async function renHood(id){const h=S.hoods.find(x=>x.id===id),v=await ask('نام جدید محله',h.name);if(!v)return;h.name=v;await put('hoods',h);hoods(h.type)}
+async function delHood(id){const h=S.hoods.find(x=>x.id===id);if(cnt(h.type,id))return toast('ابتدا فایل‌های این محله را به محله دیگر منتقل کنید');if(await sure(`محله «${esc(h.name)}» حذف شود؟`)){S.hoods=S.hoods.filter(x=>x!==h);await del('hoods',id);hoods(h.type)}}
+
+/* ---------- فهرست فایل‌ها ---------- */
+const card=f=>`<div class="item" onclick="go('/f/${f.id}')"><div><b>${esc(hn(f.hood))}</b><div class="mu">${fa(f.area||0)} متر · ${fa(f.beds||0)} خواب · طبقه ${fa(f.floor||0)}</div></div><div style="text-align:left;font-weight:700">${f.type==='sale'?money(f.price)+' ت':'ودیعه '+money(f.deposit)+'<br>اجاره '+money(f.rent)}</div></div>`;
+function files(t,h){F={q:'',hood:h==='all'?'':h,beds:'',min:0,max:0,sort:'new'};const hs=S.hoods.filter(x=>x.type===t);
+view(h==='all'?T[t]:`${T[t]} · ${esc(hn(h))}`,`<input type="search" placeholder="جست‌وجو در آدرس، محله، توضیحات، شماره…" oninput="F.q=this.value;paint('${t}')">
+<button class="btn w" style="margin-top:10px" onclick="$('#fl').hidden=!$('#fl').hidden">فیلتر و مرتب‌سازی</button>
+<div id="fl" hidden><label>محله</label><select onchange="F.hood=this.value;paint('${t}')"><option value="">همه محله‌ها</option>${hs.map(x=>`<option value="${x.id}" ${x.id===F.hood?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+<label>تعداد خواب</label><select onchange="F.beds=this.value;paint('${t}')"><option value="">همه</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴ و بیشتر</option></select>
+<div class="grid"><div><label>${t==='sale'?'حداقل قیمت':'حداقل ودیعه معادل'}</label><input inputmode="numeric" oninput="mny(this);F.min=num(this.value);paint('${t}')"></div><div><label>${t==='sale'?'حداکثر قیمت':'حداکثر ودیعه معادل'}</label><input inputmode="numeric" oninput="mny(this);F.max=num(this.value);paint('${t}')"></div></div>
+<label>مرتب‌سازی</label><select onchange="F.sort=this.value;paint('${t}')"><option value="new">جدیدترین</option><option value="asc">ارزان‌ترین به گران‌ترین</option><option value="desc">گران‌ترین به ارزان‌ترین</option></select></div>
+<div id="list" style="margin-top:14px"></div><button class="fab" onclick="go('/n/${t}/${h}')">+ فایل جدید</button>`,'/l/'+t);paint(t)}
+function paint(t){let a=S.files.filter(f=>f.type===t);
+if(F.hood)a=a.filter(f=>f.hood===F.hood);
+if(F.beds)a=a.filter(f=>F.beds==='4'?f.beds>=4:f.beds==F.beds);
+if(F.min)a=a.filter(f=>val(f)>=F.min);if(F.max)a=a.filter(f=>val(f)<=F.max);
+const q=en(F.q).trim();if(q)a=a.filter(f=>en([hn(f.hood),f.address,f.desc,f.phone,f.area,...f.feats||[],...f.amen||[]].join(' ')).includes(q));
+a.sort((x,y)=>F.sort==='asc'?val(x)-val(y):F.sort==='desc'?val(y)-val(x):(y.updated||0)-(x.updated||0));
+$('#list').innerHTML=a.map(card).join('')||'<p class="mu">فایلی پیدا نشد.</p>'}
+
+/* ---------- مشخصات فایل ---------- */
+function detail(p){const f=S.files.find(x=>x.id===p[1]);if(!f)return go('/');
+const pm=f.area&&f.price?f.price/f.area:0;
+const rows=[['متراژ',f.area&&fa(f.area)+' متر'],['تعداد خواب',f.beds!==''&&f.beds!=null&&fa(f.beds)],['طبقه',f.floor!==''&&f.floor!=null&&fa(f.floor)],['کل طبقات',f.floors&&fa(f.floors)],['واحد در هر طبقه',f.upf&&fa(f.upf)],['سال ساخت',f.year&&fa(f.year)],['آدرس',f.address&&esc(f.address)],['تماس مالک',f.phone&&`<a href="tel:${esc(en(f.phone))}">${esc(fa(en(f.phone)))}</a>`]].filter(r=>r[1]);
+const pills=a=>(a||[]).map(x=>`<span class="pill">${x}</span>`).join('');
+view('مشخصات فایل',`${(f.images||[]).length?`<div class="gal">${f.images.map((s,i)=>`<img src="${s}" onclick="zoom('${f.id}',${i})" alt="">`).join('')}</div>`:''}
+<div class="box"><h2>${T[f.type]} · ${esc(hn(f.hood))}</h2>${f.type==='sale'?`<p>قیمت کل: <b>${money(f.price)} تومان</b></p><p>قیمت هر متر: <b>${money(pm)} تومان</b></p>`:`<p>ودیعه: <b>${money(f.deposit)} تومان</b></p><p>اجاره ماهانه: <b>${money(f.rent)} تومان</b></p>`}</div>
+<table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+${(f.amen||[]).length?`<label>امکانات ملک</label>${pills(f.amen)}`:''}${(f.feats||[]).length?`<label>امکانات ساختمان</label>${pills(f.feats)}`:''}
+${f.desc?`<label>توضیحات</label><p style="margin:0;white-space:pre-wrap">${esc(f.desc)}</p>`:''}
+<div class="grid" style="margin-top:22px;gap:10px"><button class="btn k" onclick="go('/e/${f.id}')">ویرایش</button><button class="btn" onclick="move('${f.id}')">انتقال به محله دیگر</button><button class="btn" onclick="share('${f.id}')">اشتراک‌گذاری</button><button class="btn r" onclick="delFile('${f.id}')">حذف فایل</button></div>`,'/l/'+f.type+'/'+(f.hood||'all'))}
+function zoom(id,i){const f=S.files.find(x=>x.id===id);modal(`<img src="${f.images[i]}" style="width:100%;border-radius:12px" alt="">`)}
+async function delFile(id){const f=S.files.find(x=>x.id===id);if(await sure('این فایل و تمام عکس‌هایش حذف شود؟')){S.files=S.files.filter(x=>x!==f);await del('files',id);toast('حذف شد');go('/l/'+f.type+'/all')}}
+function move(id){const f=S.files.find(x=>x.id===id),o=S.hoods.filter(h=>h.type===f.type&&h.id!==f.hood);
+const m=modal(`<h3>انتقال به محله</h3>${o.map(h=>`<button class="item" data-h="${h.id}">${esc(h.name)}</button>`).join('')||'<p class="mu">محله دیگری وجود ندارد. ابتدا محله جدید بسازید.</p>'}`);
+m.querySelectorAll('[data-h]').forEach(b=>b.onclick=async()=>{f.hood=b.dataset.h;f.updated=Date.now();await put('files',f);m.remove();detail(['f',id])})}
+async function share(id){const f=S.files.find(x=>x.id===id);
+const L=[`${T[f.type]} ملک در ${hn(f.hood)}`,f.area&&`متراژ: ${fa(f.area)} متر`,f.beds!==''&&f.beds!=null&&`خواب: ${fa(f.beds)}`,f.floor!==''&&f.floor!=null&&`طبقه: ${fa(f.floor)}${f.floors?' از '+fa(f.floors):''}`,f.year&&`سال ساخت: ${fa(f.year)}`,
+f.type==='sale'?`قیمت کل: ${money(f.price)} تومان`:`ودیعه: ${money(f.deposit)} تومان`,f.type==='sale'?(f.price&&f.area?`قیمت هر متر: ${money(f.price/f.area)} تومان`:''):`اجاره ماهانه: ${money(f.rent)} تومان`,
+[...f.amen||[],...f.feats||[]].length&&`امکانات: ${[...f.amen||[],...f.feats||[]].join('، ')}`,f.address&&`آدرس: ${f.address}`,f.desc].filter(Boolean).join('\n');
+try{if(navigator.share)await navigator.share({text:L});else{await navigator.clipboard.writeText(L);toast('متن فایل کپی شد')}}catch(e){}}
+
+/* ---------- فرم ثبت و ویرایش ---------- */
+const fld=(id,l,v)=>`<div><label for="${id}">${l}</label><input id="${id}" inputmode="numeric" value="${v===''||v==null?'':fa(v)}"></div>`;
+const chips=(k,L)=>`<div class="chips">${L.map(x=>`<button type="button" class="chip" aria-pressed="${ed[k].includes(x)}" onclick="tg('${k}','${x}',this)">${x}</button>`).join('')}</div>`;
+function tg(k,x,b){const a=ed[k],i=a.indexOf(x);i<0?a.push(x):a.splice(i,1);b.setAttribute('aria-pressed',i<0)}
+function form(p){const isE=p[0]==='e';
+ed=isE?JSON.parse(JSON.stringify(S.files.find(x=>x.id===p[1])||{})):{id:uid(),type:p[1],hood:p[2]==='all'?'':p[2],feats:[],amen:[],images:[],desc:''};
+if(!ed.id)return go('/');ed.feats=ed.feats||[];ed.amen=ed.amen||[];ed.images=ed.images||[];
+const t=ed.type,hs=S.hoods.filter(h=>h.type===t);
+if(!hs.length){toast('ابتدا یک محله بسازید');return go('/l/'+t)}
+const price=t==='sale'?`<label for="price">قیمت کل (تومان)</label><input id="price" inputmode="numeric" value="${ed.price?money(ed.price):''}" oninput="mny(this);calc()"><div class="box" id="pm"></div>`
+:`<div class="grid"><div><label for="dep">مبلغ ودیعه (تومان)</label><input id="dep" inputmode="numeric" value="${ed.deposit?money(ed.deposit):''}" oninput="mny(this);calc()"></div><div><label for="rent">اجاره ماهانه (تومان)</label><input id="rent" inputmode="numeric" value="${ed.rent?money(ed.rent):''}" oninput="mny(this);calc()"></div></div>
+<div class="grid" style="margin-top:10px"><button type="button" class="btn" onclick="d2r()">ودیعه ← اجاره</button><button type="button" class="btn" onclick="r2d()">اجاره ← ودیعه</button></div><div class="box" id="pm"></div>`;
+view(isE?'ویرایش فایل':'فایل جدید · '+T[t],`
+<label for="hood">محله</label><select id="hood"><option value="">انتخاب محله</option>${hs.map(h=>`<option value="${h.id}" ${h.id===ed.hood?'selected':''}>${esc(h.name)}</option>`).join('')}</select>
+<div class="grid">${fld('area','متراژ',ed.area).replace('<input','<input oninput="calc()"')}${fld('beds','تعداد خواب',ed.beds)}${fld('floor','طبقه',ed.floor)}${fld('floors','کل طبقات',ed.floors)}${fld('upf','واحد در هر طبقه',ed.upf)}${fld('year','سال ساخت',ed.year)}</div>
+<label for="addr">آدرس یا موقعیت</label><input id="addr" value="${esc(ed.address)}">
+<label for="ph">شماره تماس مالک</label><input id="ph" inputmode="tel" dir="ltr" value="${esc(ed.phone)}">
+${price}
+<label>امکانات ملک</label>${chips('amen',AM)}
+<label>امکانات ساختمان</label>${chips('feats',BL)}
+<label for="desc">توضیحات</label><textarea id="desc" rows="4">${esc(ed.desc)}</textarea>
+<label>عکس‌ها</label><label class="btn bl" style="margin:0">+ افزودن عکس<input type="file" accept="image/*" multiple hidden onchange="addImgs(this)"></label><div id="im"></div>
+<button class="btn k w" style="margin-top:22px" onclick="save()">ذخیره فایل</button>`,isE?'/f/'+ed.id:'/l/'+t);imgs();calc()}
+function calc(){const el=$('#pm');if(!el)return;
+if(ed.type==='sale'){const a=num($('#area').value),pr=num($('#price').value);el.innerHTML=`قیمت هر متر: <b>${money(a?pr/a:0)} تومان</b>`}
+else{const d=num($('#dep').value),r=num($('#rent').value);el.innerHTML=`اجاره معادل ودیعه: <b>${money(d*.03)} تومان</b><br>ودیعه معادل اجاره: <b>${money(r/.03)} تومان</b><br>ودیعه کل با تبدیل اجاره: <b>${money(d+r/.03)} تومان</b>`}}
+function d2r(){const d=num($('#dep').value);$('#rent').value=d?money(d*.03):'';calc()}
+function r2d(){const r=num($('#rent').value);$('#dep').value=r?money(r/.03):'';calc()}
+const shrink=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};i.src=r.result};r.readAsDataURL(f)});
+async function addImgs(inp){for(const f of inp.files)ed.images.push(await shrink(f));inp.value='';imgs()}
+function imgs(){$('#im').innerHTML=ed.images.map((s,i)=>`<div class="th"><img src="${s}" alt=""><button type="button" onclick="ed.images.splice(${i},1);imgs()" aria-label="حذف عکس">✕</button></div>`).join('')}
+async function save(){const f=Object.assign(ed,{hood:$('#hood').value,area:nv('area'),beds:nv('beds'),floor:nv('floor'),floors:nv('floors'),upf:nv('upf'),year:nv('year'),address:$('#addr').value.trim(),phone:$('#ph').value.trim(),desc:$('#desc').value.trim(),updated:Date.now()});
+if(f.type==='sale')f.price=num($('#price').value);else{f.deposit=num($('#dep').value);f.rent=num($('#rent').value)}
+if(!f.hood||!f.area)return toast('محله و متراژ را وارد کنید');
+const i=S.files.findIndex(x=>x.id===f.id);i<0?S.files.push(f):S.files[i]=f;await put('files',f);toast('ذخیره شد');location.replace('#/f/'+f.id)}
+
+/* ---------- پشتیبان‌گیری ---------- */
+const cid=()=>localStorage.cid||'';
+const dump=()=>JSON.stringify({v:1,date:Date.now(),files:S.files,hoods:S.hoods});
+const say=t=>{const b=$('#bs');b?b.textContent=t:toast(t)};
+let tok=null,tokExp=0;
+const gtoken=()=>new Promise((ok,no)=>{const go=()=>google.accounts.oauth2.initTokenClient({client_id:cid(),scope:'https://www.googleapis.com/auth/drive.appdata',callback:r=>{if(r.error)return no(r.error);tok=r.access_token;tokExp=Date.now()+r.expires_in*1000-60000;localStorage.gd=1;ok(tok)},error_callback:no}).requestAccessToken({prompt:localStorage.gd?'':'consent'});
+if(window.google&&google.accounts)go();else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=go;s.onerror=()=>no('offline');document.head.appendChild(s)}});
+const gt=async silent=>{if(tok&&Date.now()<tokExp)return tok;if(silent&&!localStorage.gd)throw 0;if(!cid())throw'cid';return gtoken()};
+const gerr=e=>say(e==='cid'?'ابتدا Client ID گوگل را وارد کنید':!navigator.onLine?'اینترنت وصل نیست':'عملیات ناموفق بود؛ دوباره تلاش کنید');
+const gfind=async H=>(await(await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D'${FN}'&fields=files(id)`,{headers:H})).json()).files?.[0]?.id;
+async function gBackup(silent){try{say('در حال پشتیبان‌گیری…');const H={Authorization:'Bearer '+await gt(silent===true)},id=await gfind(H);let r;
+if(id)r=await fetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`,{method:'PATCH',headers:H,body:dump()});
+else{const b='b'+uid();r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{...H,'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:FN,parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${dump()}\r\n--${b}--`})}
+if(!r.ok)throw 0;localStorage.dirty='';say('پشتیبان‌گیری با موفقیت انجام شد')}catch(e){silent===true?0:gerr(e)}}
+async function gRestore(){try{const H={Authorization:'Bearer '+await gt()},id=await gfind(H);if(!id)return say('پشتیبانی در Google Drive پیدا نشد');
+const d=await(await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`,{headers:H})).json();
+if(await sure('اطلاعات پشتیبان با اطلاعات فعلی ادغام می‌شود و هیچ فایلی حذف نمی‌شود.','بازیابی'))say(fa(await merge(d))+' مورد بازیابی یا به‌روزرسانی شد')}catch(e){gerr(e)}}
+async function merge(d){let n=0;for(const h of d.hoods||[])if(!S.hoods.some(x=>x.id===h.id)){S.hoods.push(h);await put('hoods',h)}
+for(const f of d.files||[]){const i=S.files.findIndex(x=>x.id===f.id);if(i<0){S.files.push(f);await put('files',f);n++}else if((f.updated||0)>(S.files[i].updated||0)){S.files[i]=f;await put('files',f);n++}}return n}
+function fExport(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download='daftar-file-backup.json';a.click();say('فایل پشتیبان ذخیره شد')}
+function fImport(inp){const r=new FileReader();r.onload=async()=>{try{say(fa(await merge(JSON.parse(r.result)))+' مورد وارد شد')}catch(e){say('فایل معتبر نیست')}};r.readAsText(inp.files[0]);inp.value=''}
+function autoB(){if(localStorage.auto&&localStorage.dirty&&navigator.onLine&&cid())gBackup(true)}
+function backup(){view('پشتیبان‌گیری',`<p class="mu">همه فایل‌ها، محله‌ها، عکس‌ها و توضیحات در یک فایل پشتیبان ذخیره می‌شود. بازیابی فقط اضافه یا به‌روزرسانی می‌کند و چیزی را حذف نمی‌کند.</p>
+<label for="cid">Google Client ID</label><input id="cid" dir="ltr" value="${esc(cid())}" onchange="localStorage.cid=this.value.trim()">
+<div class="chips" style="margin:16px 0"><button class="chip" aria-pressed="${!!localStorage.auto}" onclick="localStorage.auto=localStorage.auto?'':1;this.setAttribute('aria-pressed',!!localStorage.auto)">پشتیبان‌گیری خودکار با اینترنت</button></div>
+<button class="btn k w" onclick="gBackup()">پشتیبان‌گیری در Google Drive</button>
+<button class="btn w" onclick="gRestore()">بازیابی از Google Drive</button>
+<button class="btn w" onclick="fExport()">ذخیره فایل پشتیبان در گوشی</button>
+<label class="btn w bl" style="margin-top:0">وارد کردن فایل پشتیبان<input type="file" accept=".json" hidden onchange="fImport(this)"></label><p id="bs" class="mu"></p>`,'/')}
+
+/* ---------- شروع ---------- */
+(async()=>{[S.files,S.hoods]=await Promise.all([all('files'),all('hoods')]);navigator.storage?.persist?.();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('online',autoB);route();autoB()})();
+</script>
+</body>
+</html>
